@@ -1,0 +1,18 @@
+{
+  "name": "@coding-harness/core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Minimal IR/DAG scaffold for the coding harness",
+  "scripts": {
+    "check": "bunx -p typescript@5.7.3 -p @types/node@22.10.1 tsc -p tsconfig.json",
+    "example": "bun src/cli.ts example",
+    "plan": "bun src/cli.ts plan",
+    "run": "bun src/cli.ts run",
+    "validate": "bun src/cli.ts validate"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coding-harness.local/schema/pipeline-ir.v1.json",
+  "title": "PipelineIR v1",
+  "type": "object",
+  "required": ["version", "name", "nodes", "edges"],
+  "properties": {
+    "version": { "const": "ir/v1" },
+    "name": { "type": "string", "minLength": 1 },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "name", "inputs", "params", "outputs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["data", "transform", "model", "eval", "metric"] },
+        "name": { "type": "string" },
+        "inputs": { "type": "array", "items": { "type": "string" } },
+        "params": { "type": "object" },
+        "outputs": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "output"],
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "output": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

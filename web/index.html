@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coding Harness — A distributed compiler for agent work</title>
+  <meta name="description" content="A typed, DAG-executed harness that treats agent pipelines as programs. Built for reproducible runs, structural edits, and small-model refinement.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="wrap header-row">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Coding Harness</span>
+        </div>
+        <nav class="nav" aria-label="Primary">
+          <a href="#architecture">Architecture</a>
+          <a href="#pipeline">Pipeline</a>
+          <a href="#refinement">Refinement</a>
+          <a href="#metrics" class="nav-pill">Metrics</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap" id="top">
+        <p class="eyebrow">Typed runtime for coding agents</p>
+        <h1 class="hero-title">Build the harness.<br><span class="hero-title-muted">Not the script.</span></h1>
+        <div class="hero-grid">
+          <p class="hero-lead">
+            A coding harness at frontier scale is a distributed compiler and evaluation engine.
+            Pipelines become programs. Edits become structural. Results become reproducible.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#pipeline">See the pipeline</a>
+            <a class="button button-secondary" href="./docs.html" id="open-specs">Read the specs</a>
+          </div>
+        </div>
+        <div class="hero-proof">
+          <div class="proof-item">
+            <span class="proof-value">DAG</span>
+            <span class="proof-label">typed execution graph</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-value">CAS</span>
+            <span class="proof-label">content-addressed runs</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-value">AST</span>
+            <span class="proof-label">structural code edits</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-value">Pass@k</span>
+            <span class="proof-label">verified outcomes</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="rule wrap" aria-hidden="true"></div>
+
+      <section class="section wrap" id="architecture">
+        <div class="section-head">
+          <p class="section-index">01 / Architecture</p>
+          <h2 class="section-title">Three planes.<span class="title-muted"> One contract.</span></h2>
+        </div>
+        <p class="section-lead">The IR is the stable boundary. Orchestration, execution, and model authoring stay decoupled so each layer can evolve without rewriting the system.</p>
+        <div class="planes">
+          <article class="plane">
+            <div class="plane-top">
+              <span class="plane-name">Orchestrator</span>
+              <span class="plane-tech">Go</span>
+            </div>
+            <p class="plane-role">The brain</p>
+            <ul class="plane-list">
+              <li>Priority scheduling with CSP channels</li>
+              <li>Backpressure across the cluster</li>
+              <li>Run state machine, checkpoint and pause</li>
+            </ul>
+          </article>
+          <article class="plane">
+            <div class="plane-top">
+              <span class="plane-name">Execution core</span>
+              <span class="plane-tech">Rust / C++</span>
+            </div>
+            <p class="plane-role">The muscle</p>
+            <ul class="plane-list">
+              <li>Zero-copy memory and pinned transfers</li>
+              <li>Triton and CUDA kernels, safe wrappers</li>
+              <li>SIMD and LLVM-tuned hot paths</li>
+            </ul>
+          </article>
+          <article class="plane">
+            <div class="plane-top">
+              <span class="plane-name">Model interface</span>
+              <span class="plane-tech">Python</span>
+            </div>
+            <p class="plane-role">The interface</p>
+            <ul class="plane-list">
+              <li>PyTorch authoring at the edge</li>
+              <li>Compile to ONNX or TorchScript</li>
+              <li>GIL kept off the critical path</li>
+            </ul>
+          </article>
+        </div>
+        <div class="contract-band">
+          <div class="contract-item">
+            <span class="contract-label">Wire contract</span>
+            <span class="contract-value">gRPC + Protocol Buffers</span>
+          </div>
+          <div class="contract-item">
+            <span class="contract-label">Run identity</span>
+            <span class="contract-value">content hash of code, data, hyperparameters, environment</span>
+          </div>
+          <div class="contract-item">
+            <span class="contract-label">State</span>
+            <span class="contract-value">Queued / Provisioning / Running / Evaluating / Archived</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-soft" id="pipeline">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="section-index">02 / Pipeline as a program</p>
+            <h2 class="section-title">Declare the work.<span class="title-muted"> Run what changed.</span></h2>
+          </div>
+          <div class="pipeline-layout">
+            <div class="pipeline-copy">
+              <p class="section-lead">An experiment is a typed DAG. Each node is a task, each edge a data dependency. The scheduler skips cached nodes and refuses cycles before execution.</p>
+              <div class="node-legend" aria-label="Node types">
+                <button class="legend-item is-active" data-node="data" type="button">
+                  <span class="legend-dot"></span><span class="legend-name">Data</span><span class="legend-desc">source and version</span>
+                </button>
+                <button class="legend-item" data-node="transform" type="button">
+                  <span class="legend-dot"></span><span class="legend-name">Transform</span><span class="legend-desc">dedupe, filter, shape</span>
+                </button>
+                <button class="legend-item" data-node="model" type="button">
+                  <span class="legend-dot"></span><span class="legend-name">Model</span><span class="legend-desc">train or adapt</span>
+                </button>
+                <button class="legend-item" data-node="eval" type="button">
+                  <span class="legend-dot"></span><span class="legend-name">Eval</span><span class="legend-desc">verify and judge</span>
+                </button>
+                <button class="legend-item" data-node="metric" type="button">
+                  <span class="legend-dot"></span><span class="legend-name">Metric</span><span class="legend-desc">record and compare</span>
+                </button>
+              </div>
+              <p class="node-detail" id="node-detail">
+                <span class="node-detail-name" id="node-detail-name">Data</span>
+                <span class="node-detail-text" id="node-detail-text">Content-addressed inputs. A changed hash is the only reason to recompute.</span>
+              </p>
+            </div>
+            <div class="dag-card" aria-label="Pipeline graph">
+              <div class="dag-head">
+                <span class="dag-title">pipeline.ir</span>
+                <span class="dag-status" id="dag-status">5 nodes / 4 edges / no cycles</span>
+              </div>
+              <svg class="dag" viewBox="0 0 520 300" role="img" aria-label="Directed acyclic graph from data to metric">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="rgb(0 0 0 / 0.45)"></path>
+                  </marker>
+                </defs>
+                <g class="dag-edges">
+                  <line class="dag-edge" x1="118" y1="150" x2="172" y2="150" />
+                  <line class="dag-edge" x1="252" y1="150" x2="306" y2="150" />
+                  <line class="dag-edge" x1="386" y1="150" x2="432" y2="110" />
+                  <line class="dag-edge" x1="386" y1="150" x2="432" y2="190" />
+                </g>
+                <g class="dag-node" data-node="data" transform="translate(40,120)">
+                  <rect x="0" y="0" width="78" height="60" rx="8"></rect>
+                  <text x="39" y="28" text-anchor="middle" class="dag-label">Data</text>
+                  <text x="39" y="44" text-anchor="middle" class="dag-sub">hash</text>
+                </g>
+                <g class="dag-node" data-node="transform" transform="translate(172,120)">
+                  <rect x="0" y="0" width="80" height="60" rx="8"></rect>
+                  <text x="40" y="28" text-anchor="middle" class="dag-label">Transform</text>
+                  <text x="40" y="44" text-anchor="middle" class="dag-sub">pure</text>
+                </g>
+                <g class="dag-node" data-node="model" transform="translate(306,120)">
+                  <rect x="0" y="0" width="80" height="60" rx="8"></rect>
+                  <text x="40" y="28" text-anchor="middle" class="dag-label">Model</text>
+                  <text x="40" y="44" text-anchor="middle" class="dag-sub">train</text>
+                </g>
+                <g class="dag-node" data-node="eval" transform="translate(432,80)">
+                  <rect x="0" y="0" width="72" height="56" rx="8"></rect>
+                  <text x="36" y="27" text-anchor="middle" class="dag-label">Eval</text>
+                  <text x="36" y="42" text-anchor="middle" class="dag-sub">verify</text>
+                </g>
+                <g class="dag-node" data-node="metric" transform="translate(432,164)">
+                  <rect x="0" y="0" width="72" height="56" rx="8"></rect>
+                  <text x="36" y="27" text-anchor="middle" class="dag-label">Metric</text>
+                  <text x="36" y="42" text-anchor="middle" class="dag-sub">record</text>
+                </g>
+              </svg>
+              <div class="dag-foot">
+                <span>Lazy evaluation</span>
+                <span>Cycle check before run</span>
+                <span>Cached on hash match</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section wrap" id="refinement">
+        <div class="section-head">
+          <p class="section-index">03 / Small-model refinement</p>
+          <h2 class="section-title">Smarter data.<span class="title-muted"> Tighter execution.</span></h2>
+        </div>
+        <div class="refine-layout">
+          <div class="refine-main">
+            <p class="section-lead">Small models gain power through a verified flywheel: distill reasoning, generate candidates, keep only what passes, then compress for efficient serving.</p>
+            <ol class="flywheel">
+              <li class="flywheel-step">
+                <span class="step-num">01</span>
+                <div class="step-body">
+                  <p class="step-name">Distill</p>
+                  <p class="step-text">Teacher models produce chain-of-thought traces. The student learns the reasoning path, not just the answer.</p>
+                </div>
+              </li>
+              <li class="flywheel-step">
+                <span class="step-num">02</span>
+                <div class="step-body">
+                  <p class="step-name">Generate</p>
+                  <p class="step-text">The small model proposes many candidates for hard problems. Diversity is cheap; verification is the filter.</p>
+                </div>
+              </li>
+              <li class="flywheel-step">
+                <span class="step-num">03</span>
+                <div class="step-body">
+                  <p class="step-name">Verify</p>
+                  <p class="step-text">Compilers, unit tests, and judges accept or reject. Only verified paths enter the next training set.</p>
+                </div>
+              </li>
+              <li class="flywheel-step">
+                <span class="step-num">04</span>
+                <div class="step-body">
+                  <p class="step-name">Adapt</p>
+                  <p class="step-text">Fine-tune with QLoRA, quantize with FP8 or NF4, and measure the gain against the frontier baseline.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <aside class="refine-aside" aria-label="Outcome matrix">
+            <p class="aside-label">Capability view</p>
+            <div class="matrix">
+              <div class="matrix-row matrix-head">
+                <span class="matrix-task">Task</span>
+                <span class="matrix-val">Baseline</span>
+                <span class="matrix-val">Refined</span>
+              </div>
+              <div class="matrix-row">
+                <span class="matrix-task">Complex coding</span>
+                <span class="matrix-val muted">40%</span>
+                <span class="matrix-val strong">88%</span>
+              </div>
+              <div class="matrix-row">
+                <span class="matrix-task">Logical reasoning</span>
+                <span class="matrix-val muted">30%</span>
+                <span class="matrix-val strong">75%</span>
+              </div>
+              <div class="matrix-row">
+                <span class="matrix-task">Inference speed</span>
+                <span class="matrix-val muted">1x</span>
+                <span class="matrix-val strong">1x</span>
+              </div>
+            </div>
+            <p class="aside-note">Illustrative target profile. The harness reports the real Frontier Parity, Reasoning Depth, and Efficiency Ratio per run.</p>
+          </aside>
+        </div>
+      </section>
+
+      <div class="rule wrap" aria-hidden="true"></div>
+
+      <section class="section wrap" id="metrics">
+        <div class="section-head">
+          <p class="section-index">04 / Proof</p>
+          <h2 class="section-title">Measure power.<span class="title-muted"> Not vibes.</span></h2>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <p class="metric-name">Frontier parity score</p>
+            <p class="metric-desc">Head-to-head comparison against a frontier model on the same prompt set.</p>
+          </div>
+          <div class="metric">
+            <p class="metric-name">Reasoning depth</p>
+            <p class="metric-desc">How many verified logic steps the model sustains before it drifts or hallucinates.</p>
+          </div>
+          <div class="metric">
+            <p class="metric-name">Efficiency ratio</p>
+            <p class="metric-desc">Task performance divided by compute cost. The real measure of small-model power.</p>
+          </div>
+          <div class="metric">
+            <p class="metric-name">Pass@k</p>
+            <p class="metric-desc">Execution-based success across k samples, gated by compilers and tests.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="runtime">
+        <div class="section-head">
+          <p class="section-index">05 / Agent runtime</p>
+          <h2 class="section-title">Structural edits.<span class="title-muted"> Safe effects.</span></h2>
+        </div>
+        <div class="runtime-grid">
+          <div class="runtime-item">
+            <p class="runtime-name">AST and LSP native</p>
+            <p class="runtime-desc">The agent reads symbol graphs and applies node-level edits. Unparseable mutations are rejected before they land.</p>
+          </div>
+          <div class="runtime-item">
+            <p class="runtime-name">Copy-on-write execution</p>
+            <p class="runtime-desc">Every tool call is an effect in a sandbox snapshot. Failed branches are pruned, not accumulated as context poison.</p>
+          </div>
+          <div class="runtime-item">
+            <p class="runtime-name">Types, then tests, then code</p>
+            <p class="runtime-desc">Signatures compile first. Properties and oracles gate implementation. Diagnostics return as structured feedback.</p>
+          </div>
+          <div class="runtime-item">
+            <p class="runtime-name">Scoped memory</p>
+            <p class="runtime-desc">Subtasks run in lexical scopes. Intermediate traces are garbage-collected; only typed results are promoted.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing wrap">
+        <div class="closing-inner">
+          <p class="closing-label">The contract</p>
+          <h2 class="closing-title">Define the IR.<br>Make execution modular.</h2>
+          <p class="closing-text">When the pipeline is a program, the orchestrator, kernels, and model interface become replaceable parts behind one typed boundary.</p>
+          <div class="closing-actions">
+            <a class="button button-primary" href="#top">Back to top</a>
+            <span class="closing-meta">Specs in <code>openspec/</code> · ingredients in <code>docs/</code></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <div class="footer-row">
+        <span class="footer-name">Coding Harness</span>
+        <span class="footer-note">Scandinavian surface. Typed core.</span>
+      </div>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

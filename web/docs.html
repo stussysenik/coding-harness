@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Specs — Coding Harness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .docs { padding: 72px 0 88px; }
+    .docs-title { font-size: clamp(32px, 5vw, 56px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; margin-bottom: 16px; }
+    .docs-lead { font-size: 17px; line-height: 1.75; color: rgb(0 0 0 / 0.64); max-width: 640px; margin-bottom: 40px; }
+    .docs-list { border-top: 1px solid rgb(0 0 0 / 0.10); }
+    .docs-row { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid rgb(0 0 0 / 0.10); align-items: baseline; }
+    .docs-key { font-size: 13px; font-weight: 500; color: rgb(0 0 0 / 0.46); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    .docs-val { font-size: 15px; line-height: 1.75; color: rgb(0 0 0 / 0.64); }
+    .docs-val strong { color: #000; font-weight: 500; }
+    .back { display: inline-flex; margin-bottom: 32px; font-size: 14px; color: rgb(0 0 0 / 0.64); }
+    .back:hover { color: #000; }
+    @media (max-width: 700px) { .docs-row { grid-template-columns: 1fr; gap: 6px; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="wrap header-row">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Coding Harness</span></div>
+        <nav class="nav" aria-label="Primary"><a href="./index.html">Home</a></nav>
+      </div>
+    </header>
+    <main class="wrap docs">
+      <a class="back" href="./index.html">Back to overview</a>
+      <p class="eyebrow">Source of truth</p>
+      <h1 class="docs-title">Specs and records</h1>
+      <p class="docs-lead">The landing page is the summary. The contract lives in the repository files below. Read them in order.</p>
+      <div class="docs-list">
+        <div class="docs-row"><span class="docs-key">openspec/AGENTS.md</span><span class="docs-val"><strong>OpenSpec guide.</strong> How proposals, specs, and changes are structured.</span></div>
+        <div class="docs-row"><span class="docs-key">openspec/proposals/001-*</span><span class="docs-val"><strong>Architecture proposal.</strong> IR/DAG, control plane, execution core, provenance, agent runtime.</span></div>
+        <div class="docs-row"><span class="docs-key">openspec/specs/*</span><span class="docs-val"><strong>Capability contract.</strong> HC-1..HC-6 requirements with SHALL/WHEN/THEN scenarios.</span></div>
+        <div class="docs-row"><span class="docs-key">openspec/changes/0001-*</span><span class="docs-val"><strong>Change record.</strong> What shipped in this bootstrap slice and how it was verified.</span></div>
+        <div class="docs-row"><span class="docs-key">docs/ingredients.md</span><span class="docs-val"><strong>Full ingredient map.</strong> Repos, research references, stack choices, PLT/agent blueprint — preserved verbatim context.</span></div>
+        <div class="docs-row"><span class="docs-key">docs/superpowers.md</span><span class="docs-val"><strong>Workflow mapping.</strong> How obra/superpowers discipline maps to harness enforcement.</span></div>
+        <div class="docs-row"><span class="docs-key">docs/architecture.md</span><span class="docs-val"><strong>Architecture note.</strong> Short system shape and data flow.</span></div>
+        <div class="docs-row"><span class="docs-key">core/src/*</span><span class="docs-val"><strong>IR scaffold.</strong> Minimal typed DAG/IR, cycle validation, content-id helper, example pipeline.</span></div>
+      </div>
+    </main>
+    <footer class="site-footer wrap">
+      <div class="footer-row"><span class="footer-name">Coding Harness</span><span class="footer-note">Typed core.</span></div>
+    </footer>
+  </div>
+</body>
+</html>

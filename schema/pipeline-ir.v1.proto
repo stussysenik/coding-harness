@@ -1,0 +1,60 @@
+syntax = "proto3";
+package harness.ir.v1;
+
+// Canonical wire contract for the Coding Harness IR.
+// This mirrors schema/pipeline-ir.v1.json; codegen targets Go/Rust/Python.
+
+enum NodeKind {
+  NODE_KIND_UNSPECIFIED = 0;
+  NODE_KIND_DATA = 1;
+  NODE_KIND_TRANSFORM = 2;
+  NODE_KIND_MODEL = 3;
+  NODE_KIND_EVAL = 4;
+  NODE_KIND_METRIC = 5;
+}
+
+message NodeSpec {
+  string id = 1;
+  NodeKind kind = 2;
+  string name = 3;
+  repeated string inputs = 4;
+  string params_json = 5; // canonical JSON object; typed params per kind in v2
+  repeated string outputs = 6;
+}
+
+message Edge {
+  string from = 1;
+  string to = 2;
+  string output = 3;
+}
+
+message PipelineIR {
+  string version = 1; // "ir/v1"
+  string name = 2;
+  repeated NodeSpec nodes = 3;
+  repeated Edge edges = 4;
+}
+
+enum RunState {
+  RUN_STATE_UNSPECIFIED = 0;
+  RUN_STATE_QUEUED = 1;
+  RUN_STATE_PROVISIONING = 2;
+  RUN_STATE_RUNNING = 3;
+  RUN_STATE_EVALUATING = 4;
+  RUN_STATE_ARCHIVED = 5;
+  RUN_STATE_FAILED = 6;
+}
+
+message ArtifactRef {
+  string uri = 1;
+  string hash = 2;
+  string schema = 3;
+}
+
+message MetricRecord {
+  string run_id = 1;
+  double frontier_parity = 2;
+  double reasoning_depth = 3;
+  double efficiency_ratio = 4;
+  double pass_at_k = 5;
+}
